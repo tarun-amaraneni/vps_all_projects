@@ -1,0 +1,639 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasdsdshboard</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <!-- Include jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Include Select2 -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+</head>
+<body>
+    <!-- Top Navigation -->
+    <header class="top-nav">
+        <img src='{% static "images/logo.png" %}' alt="Logo">
+        <h1>Receipts</h1>
+        <div class="profile-actions">
+            <a href="#">Profile</a>
+            <a href="{% url 'sign_out' %}">Logout</a>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Left Navigation 
+        <nav class="left-nav">
+            <a href="{% url 'transactions' %}">Add Entry</a>
+            <a href="#" id="dashboard">Reports</a>
+        </nav>-->
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            
+           
+            <button class="ab" id="back-button">CLICK HERE TO GO BACK TO  USER'S LIST</button>
+            
+            <h2> Add Entry</h2>
+            
+            <!-- Form for data input -->
+            <form id="dataForm" method="post">
+                {% csrf_token %}.
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="from_person">From</label>
+                    <select id="from_person" name="from_person" class="select2"
+                        style="width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #ccc; border-radius: 5px; background-color: #f7f7f7;">
+                        <option value="">Select or Type</option>
+                        {% for person in from_person_values %}
+                            <option value="{{ person }}">{{ person }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="to_person">To</label>
+                    <select id="to_person" name="to_person" class="select2"
+                        style="width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #ccc; border-radius: 5px; background-color: #f7f7f7;">
+                        <option value="">Select or Type</option>
+                        {% for person in to_person_values %}
+                            <option value="{{ person }}">{{ person }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                
+                
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+                    <input type="number" id="amount" name="amount" required>
+                </div>
+                <div class="form-group">
+                    <label for="mode">Mode</label>
+                    <select id="mode" name="mode" required>
+                            style="width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #ccc; border-radius: 5px; background-color: #f7f7f7;">
+                        <option value="">Select or Type</option>
+                        {% for mode in mode_values %}
+                            <option value="{{ mode }}">{{ mode }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reason">Reason</label>
+                    <textarea rows="1" cols="30" name="reason" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="reason">Actions</label>
+                    <button type="submit">Add Entry</button>
+                </div>
+            </form>
+            
+            <!-- Transactions Table -->
+            <h3>Your Transactions</h3>
+            <div class="main-content">
+                <div class="action-container">
+                    <input type="text" id="searchBar" placeholder="Search...">
+                    <select id="columnFilter">
+                        <option value="all">All Columns</option>
+                        <option value="from_person">From</option>
+                        <option value="to_person">To</option>
+                        <option value="amount">Amount</option>
+                        <option value="mode">Mode</option>
+                        <option value="reason">Reason</option>
+                    </select>
+                    <input type="date" id="fromDate" placeholder="From Date">
+                    <input type="date" id="toDate" placeholder="To Date">
+                   
+                    <select id="fromPersonFilter">
+                        <option value="">Select From</option>
+                        {% for person in from_person_values %}
+                            <option value="{{ person }}">{{ person }}</option>
+                        {% endfor %}
+                    </select>
+                    
+                    <!-- To Person Filter -->
+                    <select id="toPersonFilter">
+                        <option value="">Select To</option>
+                        {% for person in to_person_values %}
+                            <option value="{{ person }}">{{ person }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="button-row">
+                     <button id="generatePDFButton" class="print-button">Export to PDF</button>
+                    <!-- <button id="printButton" class="print-button">Export to Excel</button> -->
+                    <button id="clearFiltersButton" class="print-button">Clear Filters</button>
+                </div>
+                
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Trans.Id</th>
+                        <th>Date</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Amount</th>
+                        <th>Mode</th>
+                        
+                        <th>Reason</th>
+                        <th>Category</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+                    <tr>
+                        <td>{{ transaction.code }}</td>
+                        <td>{{ transaction.date|date:"d-m-Y" }}</td>
+                       <td>{{ transaction.from_person }}</td>
+                        <td>{{ transaction.to_person }}</td>
+                        <td>{{ transaction.amount }}</td>
+                        <td>{{ transaction.mode }}</td>
+                      
+
+                        <td>{{ transaction.reason }}</td>
+                        <td>{{ transaction.category }}</td>
+                        <td class="actions">
+                            <i class="fas fa-edit" onclick=""></i>
+                            <i class="fas fa-trash-alt" onclick=""></i>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">No transactions found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+ <!-- Edit Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Edit Transaction</h2>
+        <form id="editForm" method="post">
+            {% csrf_token %}
+            <input type="hidden" id="editTransactionId" name="transaction_id">
+            <div class="form-group">
+                <label for="editDate">Date</label>
+                <input type="date" id="editDate" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="editFrom">From</label>
+                <input type="text" id="editFrom" name="from_person" required>
+            </div>
+            <div class="form-group">
+                <label for="editTo">To</label>
+                <input type="text" id="editTo" name="to_person" required>
+            </div>
+            <div class="form-group">
+                <label for="editAmount">Amount</label>
+                <input type="number" id="editAmount" name="amount" required>
+            </div>
+            <div class="form-group">
+                <label for="editMode">Mode</label>
+                <input type="text" id="editMode" name="mode" required >
+            </div>
+            
+            <div class="form-group">
+                <label for="editReason">Reason</label>
+                <textarea rows="1" cols="30" id="editReason" name="reason" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="editCategory">Category</label>
+                <select id="editCategory" name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Business">Business</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Investment">Investment</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <button type="submit">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+           
+
+    <!-- Notification Container -->
+    <div id="notification" class="notification"></div>
+    <script>
+        $(document).ready(function() {
+    $('#from_person, #to_person, #mode').select2({
+        placeholder: "Type or Select",
+        allowClear: true,
+        tags: true
+    }).on('select2:open', function() {
+        setTimeout(function() {
+            document.querySelector('.select2-search__field').focus();
+        }, 50); // Adding a slight delay ensures input field is available
+    });
+});
+
+
+       document.addEventListener("DOMContentLoaded", function() {
+        const modal = document.getElementById("editModal");
+    const closeModal = document.querySelector(".close");
+    // Set the URL dynamically using Django's URL tag
+    const backButton = document.getElementById("back-button");
+        backButton.onclick = function () {
+            window.location.href = "{% url 'user_list' %}";
+        };
+    
+    // Event listener for opening the modal and filling data
+    document.querySelectorAll(".fa-edit").forEach((editButton) => {
+        editButton.addEventListener("click", function() {
+            const row = editButton.closest("tr");
+            const cells = Array.from(row.querySelectorAll("td"));
+            
+            // Populate the modal with the row data
+            document.getElementById("editTransactionId").value = cells[0].textContent.trim(); // Transaction ID
+            // Reformat date from d-m-Y to YYYY-MM-DD
+            const date = cells[1].textContent.trim().split("-");
+            const formattedDate = `${date[2]}-${date[1]}-${date[0]}`;
+            document.getElementById("editDate").value = formattedDate; // Date
+            document.getElementById("editFrom").value = cells[2].textContent.trim(); // From
+            document.getElementById("editTo").value = cells[3].textContent.trim(); // To
+            document.getElementById("editAmount").value = cells[4].textContent.trim(); // Amount
+            document.getElementById("editMode").value = cells[5].textContent.trim(); // Mode
+            document.getElementById("editReason").value = cells[6].textContent.trim(); // Reason
+            const category = row.getAttribute("data-category");
+            document.getElementById("editCategory").value = category || "";
+            console.log("Edit Transaction ID:", cells[0].textContent.trim());
+console.log("Edit Date:", cells[1].textContent.trim());
+console.log("Edit From:", cells[2].textContent.trim());
+console.log("Edit To:", cells[3].textContent.trim());
+console.log("Edit Amount:", cells[4].textContent.trim());
+console.log("Edit Mode:", cells[5].textContent.trim());
+console.log("Edit Reason:", cells[6].textContent.trim());
+console.log("Edit Category:", category);
+            // Show the modal
+            modal.style.display = "block";
+        });
+    });
+
+    // Close the modal when the user clicks on the close button
+    closeModal.addEventListener("click", function() {
+        modal.style.display = "none";
+    });
+
+    // Close the modal when the user clicks anywhere outside of it
+    window.addEventListener("click", function(event) {
+        if (event.target === modal) {
+            modal.style.display = "none";
+        }
+    });
+
+
+    // Handle form submission to update the transaction
+    document.getElementById("editForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const formData = new FormData(this);
+        fetch("{% url 'update_transaction' %}", {
+            method: "POST",
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                showNotification(data.message, 'success');
+                modal.style.display = "none"; // Close the modal after successful update
+                location.reload(); // Reload the page to reflect the changes
+            } else {
+                showNotification('An error occurred. Please try again.', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred. Please try again.', 'error');
+        });
+    });
+    // Event listener for delete icons (Direct Delete)
+    document.querySelectorAll(".fa-trash-alt").forEach((deleteButton) => {
+            deleteButton.addEventListener("click", function() {
+                const row = deleteButton.closest("tr");
+                const transactionId = row.querySelector("td").textContent.trim(); // Get Transaction ID from first column
+
+                fetch("{% url 'delete_transaction' %}", {
+                    method: "POST",
+                    body: JSON.stringify({ 'transaction_id': transactionId }),
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        showNotification(data.message, 'success');
+                        row.remove(); // Remove the row from the table after deletion
+                    } else {
+                        showNotification('An error occurred. Please try again.', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('An error occurred. Please try again.', 'error');
+                });
+            });
+        });
+
+    // Notification function (same as before)
+    function showNotification(message, type) {
+        const notification = document.getElementById("notification");
+        notification.className = `notification ${type} show`;
+        notification.textContent = message;
+        setTimeout(() => {
+            notification.classList.remove("show");
+        }, 2000);
+    }
+    document.getElementById("generatePDFButton").addEventListener("click", function () {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // Enhanced Heading for the PDF document
+    doc.setFontSize(30);
+    doc.setTextColor(40, 167, 69); // Green color for the heading
+    doc.setFont("helvetica", "bold");  // Set a bold font style
+    doc.text("Ledger Book", 105, 15, null, null, 'center'); // Place the text in the center
+
+    // Table styling
+    const table = document.querySelector("table");
+    const visibleRows = Array.from(table.querySelectorAll("tbody tr")).filter(row => row.style.display !== "none");
+
+    if (visibleRows.length === 0) {
+        alert("No data available to export.");
+        return;
+    }
+
+    // Get the headers and remove the last column (actions)
+    const headers = Array.from(table.querySelectorAll("thead th")).map((header) => {
+        return header.textContent.trim();
+    }).slice(0, -1); // Remove last header (actions)
+
+    // Get the rows and remove the last column (actions) for each row
+    const rows = visibleRows.map(row =>
+        Array.from(row.querySelectorAll("td")).map((cell) => {
+            return cell.textContent.trim();
+        }).slice(0, -1) // Remove last cell (actions)
+    );
+
+    // Add table with styling and pagination support
+    doc.autoTable({
+        head: [headers],
+        body: rows,
+        startY: 30, // Start after the title
+        margin: { top: 30, left: 10, right: 10 },
+        theme: 'striped', // Use striped rows for readability
+        styles: { fontSize: 10 },
+        headStyles: {
+            fillColor: [0, 123, 255], // Blue header
+            textColor: [255, 255, 255], // White text
+            fontStyle: 'bold'
+        },
+        bodyStyles: {
+            fillColor: [255, 255, 255], // White row background
+            textColor: [0, 0, 0], // Black text
+        },
+        alternateRowStyles: {
+            fillColor: [245, 245, 245], // Light gray for alternate rows
+        },
+        didDrawPage: function (data) {
+            // Get the total page count after content has been added
+            const pageCount = doc.internal.getNumberOfPages();
+            
+            // Custom footer with page number in "1 of 3" format
+            doc.setFontSize(12); // Adjust font size
+            doc.setTextColor(0, 0, 0); // Black text color
+            const pageText = `Page ${data.pageNumber} `;
+
+            // Add the page number at the bottom center
+            const x = doc.internal.pageSize.width / 2;
+            const y = doc.internal.pageSize.height - 10;
+            doc.text(pageText, x, y, null, null, 'center');
+        }
+    });
+
+    // Save the generated PDF with the specified file name
+    doc.save("Ledger_Book_Transactions.pdf");
+});
+
+
+
+
+    // Event listeners for filters
+    const searchBar = document.getElementById("searchBar");
+    const columnFilter = document.getElementById("columnFilter");
+    const fromDate = document.getElementById("fromDate");
+    const toDate = document.getElementById("toDate");
+    const fromPersonFilter = document.getElementById("fromPersonFilter");
+    const toPersonFilter = document.getElementById("toPersonFilter");
+    
+    searchBar.addEventListener("input", filterTable);
+    columnFilter.addEventListener("change", filterTable);
+    fromDate.addEventListener("change", filterTable);
+    toDate.addEventListener("change", filterTable);
+    fromPersonFilter.addEventListener("change", filterTable);
+    toPersonFilter.addEventListener("change", filterTable);
+
+    // Event listener for the "Export to Excel" button
+
+    // Event listener for form submission
+    const form = document.querySelector("form");
+    form.addEventListener("submit", handleFormSubmit);
+
+    // Event listener for clearing filters
+    document.getElementById("clearFiltersButton").addEventListener("click", clearFilters);
+
+
+    // Populate the "From" and "To" dropdowns dynamically
+    function populatePersonFilters(transactions) {
+        const fromValues = [...new Set(transactions.map(transaction => transaction.from_person))];
+        const toValues = [...new Set(transactions.map(transaction => transaction.to_person))];
+
+        fromPersonFilter.innerHTML = '<option value="">Select From</option>';
+        toPersonFilter.innerHTML = '<option value="">Select To</option>';
+
+        fromValues.forEach(value => {
+            fromPersonFilter.innerHTML += `<option value="${value}">${value}</option>`;
+        });
+
+        toValues.forEach(value => {
+            toPersonFilter.innerHTML += `<option value="${value}">${value}</option>`;
+        });
+    }
+
+    // Function to filter the table based on the selected filters
+    function filterTable() {
+        const searchValue = searchBar.value.toLowerCase();
+        const selectedColumn = columnFilter.value;
+        const fromDateValue = fromDate.value;
+        const toDateValue = toDate.value;
+        const fromPersonFilterValue = fromPersonFilter.value;
+        const toPersonFilterValue = toPersonFilter.value;
+        const tableRows = document.querySelectorAll("table tbody tr");
+
+        tableRows.forEach(row => {
+            const cells = Array.from(row.querySelectorAll("td"));
+            let rowText = '';
+
+            // Determine which column to check
+            if (selectedColumn === "all") {
+                rowText = cells.map(cell => cell.textContent.toLowerCase()).join(" ");
+            } else {
+                const columnIndex = getColumnIndexByField(selectedColumn);
+                rowText = cells[columnIndex] ? cells[columnIndex].textContent.toLowerCase() : '';
+            }
+
+            // Handle date range filtering
+            const dateCell = cells[1].textContent.trim();
+            const rowDate = new Date(dateCell.split("-").reverse().join("-"));
+            let isDateInRange = true;
+
+            if (fromDateValue && rowDate < new Date(fromDateValue)) {
+                isDateInRange = false;
+            }
+
+            if (toDateValue && rowDate > new Date(toDateValue)) {
+                isDateInRange = false;
+            }
+
+            // Handle "From" and "To" person filtering
+            const fromPerson = cells[2].textContent.toLowerCase();
+            const toPerson = cells[3].textContent.toLowerCase();
+
+            let matchesFrom = !fromPersonFilterValue || fromPerson === fromPersonFilterValue.toLowerCase();
+            let matchesTo = !toPersonFilterValue || toPerson === toPersonFilterValue.toLowerCase();
+
+            // Show or hide row based on filter conditions
+            if (rowText.includes(searchValue) && isDateInRange && matchesFrom && matchesTo) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    }
+
+    // Function to get column index by field
+    function getColumnIndexByField(field) {
+        const headers = document.querySelectorAll("table th");
+        switch(field) {
+            case 'from_person':
+                return Array.from(headers).findIndex(header => header.textContent.trim() === "From");
+            case 'to_person':
+                return Array.from(headers).findIndex(header => header.textContent.trim() === "To");
+            case 'amount':
+                return Array.from(headers).findIndex(header => header.textContent.trim() === "Amount");
+            case 'mode':
+                return Array.from(headers).findIndex(header => header.textContent.trim() === "Mode");
+            case 'reason':
+                return Array.from(headers).findIndex(header => header.textContent.trim() === "Reason");
+            default:
+                return -1; // For "all" column, no specific filter applied
+        }
+    }
+
+    // Handle exporting to Excel
+    function exportToExcel() {
+        window.location.href = "{% url 'export_transactions' %}";
+    }
+
+    // Handle form submission
+    function handleFormSubmit(event) {
+        event.preventDefault();
+        const formData = new FormData(form);
+        fetch("{% url 'transactions' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                showNotification(data.message, 'success');
+                form.reset();
+            } else {
+                showNotification('An error occurred. Please try again.', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred. Please try again.', 'error');
+        });
+    }
+
+    // Show notification
+    function showNotification(message, type) {
+        const notification = document.getElementById("notification");
+        notification.className = `notification ${type} show`;
+        notification.textContent = message;
+        setTimeout(() => {
+            notification.classList.remove("show");
+            window.location.reload();
+        }, 2000);
+    }
+
+    // Clear filters
+    function clearFilters() {
+        searchBar.value = "";
+        columnFilter.value = "all";
+        fromDate.value = "";
+        toDate.value = "";
+        fromPersonFilter.value = "";
+        toPersonFilter.value = "";
+        filterTable();
+    }
+
+    
+// Event listener for the "Export to Excel" button
+document.getElementById("printButton").addEventListener("click", function() {
+    const searchQuery = document.getElementById("searchBar").value;
+    const columnFilter = document.getElementById("columnFilter").value;
+    const fromDate = document.getElementById("fromDate").value;
+    const toDate = document.getElementById("toDate").value;
+    const fromPerson = document.getElementById("fromPersonFilter").value;
+    const toPerson = document.getElementById("toPersonFilter").value;
+
+    let url = "{% url 'export_transactions' %}?";
+
+    // Add filters to the URL if they are selected
+    if (searchQuery) url += `search=${searchQuery}&`;
+    if (columnFilter) url += `column=${columnFilter}&`;
+    if (fromDate) url += `from_date=${fromDate}&`;
+    if (toDate) url += `to_date=${toDate}&`;
+    if (fromPerson) url += `from_person=${fromPerson}&`;
+    if (toPerson) url += `to_person=${toPerson}&`;
+
+    // Redirect to the export URL
+    window.location.href = url;
+});
+
+
+    
+});
+
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP</title>
+    <style>
+        /* Full screen background */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: flex-start; /* Align items to the left */
+            align-items: center;
+            height: 100vh;
+            background: url('{% static "images/ledgerlogin.png" %}') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start; /* Align form content to the left */
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            margin-left: 20px; /* Add space from the left */
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2rem;
+            color: #000;
+            align-self: flex-start; /* Align the heading to the left */
+        }
+
+        .otp-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .otp-container input {
+            width: 40px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.5rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: #fff;
+        }
+
+        .otp-container input:focus {
+            outline: 2px solid #007BFF;
+        }
+
+        button {
+            background: #007BFF;
+            color: #fff;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 1rem;
+            width: 100%;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            background: red;
+            transform: scale(1.05);
+        }
+
+        /* Popup styles */
+        .popup {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            color: #333;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+            font-family: Arial, sans-serif;
+            font-size: 1rem;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease-in-out;
+        }
+
+        .popup.show {
+            top: 20px;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup.hide {
+            top: -100px;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Timer line */
+        .popup .timer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            width: 100%;
+            background: transparent;
+            transition: width 5s linear;
+        }
+    </style>
+</head>
+
+<body>
+    <form method="post" action="{% url 'verify_otp' %}">
+        {% csrf_token %}
+        <h1>Verify OTP</h1>
+        <div class="otp-container">
+            {% for i in "123456" %}
+                <input type="text" name="otp_{{ forloop.counter }}" maxlength="1" required pattern="\d">
+            {% endfor %}
+        </div>
+        <button type="submit">Verify</button>
+    </form>
+
+    <!-- Popup for messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="popup {{ message.tags }}">
+                {{ message }}
+                <div class="timer"></div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <script>
+        // Automatically focus the next input field when typing
+        document.addEventListener("DOMContentLoaded", function () {
+            const inputs = document.querySelectorAll(".otp-container input");
+
+            inputs.forEach((input, index) => {
+                input.addEventListener("input", () => {
+                    if (input.value.length === 1 && index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                });
+
+                input.addEventListener("keydown", (event) => {
+                    if (event.key === "Backspace" && index > 0 && input.value === "") {
+                        inputs[index - 1].focus();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

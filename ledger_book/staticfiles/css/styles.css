@@ -1,0 +1,425 @@
+/* General Body Styling */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Arial', sans-serif;
+    background-color: #f7f7f7;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Top Navigation */
+.top-nav {
+    background: linear-gradient(145deg, #007BFF, #0056b3);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 30px;
+    height: 40px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.top-nav img {
+    height: 50px;
+    border-radius: 50%;
+}
+
+.top-nav h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin: 0;
+    flex-grow: 1;
+    text-align: left;
+    color: #fff;
+}
+
+.profile-actions a {
+    color: #fff;
+    text-decoration: none;
+    padding: 5px 15px;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.profile-actions a:hover {
+    background-color: #2980b9;
+    transform: scale(1.05);
+}
+
+/* Main Layout */
+.main-layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    background-color: #fff;
+    flex-direction: row;
+}
+
+/* Left Navigation */
+.left-nav {
+    width: 200px;
+    background: #2c3e50;
+    color: #fff;
+    padding-top: 20px;
+    height: 100%;
+    box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 70px;
+    transition: width 0.3s ease;
+}
+
+.left-nav a {
+    text-decoration: none;
+    color: #ecf0f1;
+    padding: 15px 25px;
+    display: block;
+    margin: 10px 0;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.left-nav a:hover {
+    background-color: #2980b9;
+    color: #fff;
+    box-shadow: inset 2px 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.left-nav a.active {
+    background-color: #2980b9;
+    color: #fff;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 5px 50px;
+    background: #FFFFFF;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: inset 0px 0px 5px rgba(0, 0, 0, 0.1);
+}
+
+.main-content h2 {
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #333;
+}
+
+/* Form Styles */
+form {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    border: 2px solid #007BFF;
+}
+.select2-container .select2-selection--single {
+    height: 40px !important;
+    padding: 10px !important;
+    font-size: 1rem !important;
+    border: 1px solid #ccc !important;
+    border-radius: 5px !important;
+    background-color: #f7f7f7 !important;
+}
+
+/* Match the width of the Select2 dropdown */
+.select2-container {
+    width: 100% !important;
+}
+
+/* Dropdown list styling */
+.select2-dropdown {
+    background-color: #fff !important;
+    border: 1px solid #ccc !important;
+    font-size: 1rem !important;
+}
+
+/* Selected item text styling */
+.select2-selection__rendered {
+    color: #333 !important;
+    font-size: 1rem !important;
+}
+.form-group {
+    flex: 1 1 120px;
+    min-width: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+label {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+input[type="text"], input[type="number"], input[type="date"], select {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f7f7f7;
+    box-sizing: border-box;
+}
+
+button {
+    padding: 10px 20px;
+    background-color: #28a745;
+    color: #fff;
+    font-size: 1rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #007BFF;
+}
+
+/* Table Styles */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    border: 2px solid #007BFF;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #007BFF;
+    color: white;
+}
+
+td {
+    background-color: #FFFFFF;
+}
+
+tr:nth-child(even) td {
+    background-color: #f1f1f1;
+}
+
+tr:hover td {
+    background-color: #d6e9f7;
+}
+
+/* Action Icons */
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    color: #007BFF;
+}
+
+.actions i {
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 5px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+html {
+    scroll-behavior: smooth;
+  }
+  
+.actions i:hover {
+    background-color: #007BFF;
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Notification Styles */
+.notification {
+    position: fixed;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 20px 40px;
+    border-radius: 10px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-align: center;
+    min-width: 250px;
+    background-color: #ffffff;
+    opacity: 0;
+    transition: top 0.5s ease-out, opacity 0.5s ease-in-out;
+}
+
+.notification.success {
+    background-color: #ffffff;
+    color: rgb(17, 153, 165);
+}
+
+.notification.error {
+    background-color: #db0909;
+    color: white;
+}
+
+.notification.show {
+    top: 20px;
+    opacity: 1;
+}
+
+/* Zoom effect on table rows */
+table tr {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+table tr:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+textarea {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f7f7f7;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.action-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+}
+
+.button-row {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-top: 15px;
+    gap: 15px;
+}
+
+#searchBar {
+    width: 300px;
+    padding: 10px;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    background-color: #f7f7f7;
+}
+
+#columnFilter {
+    padding: 10px;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    background-color: #f7f7f7;
+    width: 300px;
+}
+
+.print-button {
+    padding: 12px 30px;
+    font-size: 1rem;
+    color: #fff;
+    background-color: #28a745;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.print-button:hover {
+    background-color: #007BFF;
+}
+
+#clearFiltersButton {
+    background-color: #db0909;
+}
+
+#clearFiltersButton:hover {
+    background-color: #007BFF;
+}
+/* Modal Styles */
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Fixed position */
+    z-index: 10000; /* Ensure it is above other elements */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+}
+
+.modal-content {
+    position: relative;
+    margin: 10% auto;
+    padding: 20px;
+    background-color: white;
+    width: 50%;
+    max-width: 500px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.close {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 30px;
+    cursor: pointer;
+}
+.ab {
+    writing-mode: vertical-rl; /* Makes the text vertical */
+    transform: rotate(180deg); /* Rotates the text for proper orientation */
+    position: fixed; /* Sticks the button to the left side */
+    left: 0; /* Aligns it to the left edge */
+    top: 5; /* Starts at the top of the viewport */
+    height: 100vh; /* Spans the entire height of the viewport */
+    width: auto; /* Adjust width based on content */
+    background-color: #ccc; /* Button color */
+    color: #0056b3; /* Text color */
+    font-weight: bold;
+    border: none; /* Removes border */
+    padding: 10px; /* Adds padding for better spacing */
+    display: flex; /* Aligns content properly */
+    justify-content: center; /* Centers text horizontally */
+    align-items: center; /* Centers text vertically */
+    cursor: pointer; /* Changes cursor to pointer */
+    font-size: 16px; /* Adjust font size */
+    border-radius: 0; /* Removes rounded corners */
+    z-index: 1000; /* Ensures it's above other elements */
+    word-break: break-word; /* Prevents text from overflowing */
+    text-align: center; /* Aligns text to the center */
+}
+
+.ab:hover {
+    background-color: #0056b3; /* Darker shade on hover */
+    color: #ccc;
+    
+}

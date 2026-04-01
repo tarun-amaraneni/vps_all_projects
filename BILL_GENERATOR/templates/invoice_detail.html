@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Print Name from Boxes</title>
+  <style>
+    .name-box {
+      display: inline-block;
+      border: 2px solid #333;
+      padding: 15px 30px;
+      margin: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      width: 150px;
+      text-align: center;
+      user-select: none;
+      background-color: #f0f0f0;
+    }
+    button {
+      display: block;
+      margin-top: 20px;
+      padding: 10px 25px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #output {
+      margin-top: 20px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #2a2a2a;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="firstName" class="name-box">Sai</div>
+  <div id="lastName" class="name-box">Murali</div>
+
+  <button onclick="printName()">Print Full Name</button>
+
+  <div id="output"></div>
+
+  <script>
+    function printName() {
+      const first = document.getElementById('firstName').textContent;
+      const last = document.getElementById('lastName').textContent;
+
+      document.getElementById('output').textContent = `Full Name: ${first} ${last}`;
+    }
+  </script>
+
+</body>
+</html>

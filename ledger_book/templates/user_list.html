@@ -1,0 +1,414 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User List</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background-color: #f7f7f7;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .top-nav {
+            background: linear-gradient(145deg, #007BFF, #0056b3);
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            height: 40px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .top-nav img {
+            height: 50px;
+            border-radius: 50%;
+        }
+
+        .top-nav h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+            background-color: #fff;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background: #fff;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ccc;
+        }
+
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f1f1f1;
+        }
+
+        tr:hover {
+            background-color: #d6e9f7;
+        }
+
+        .pagination {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .pagination a {
+            margin: 0 5px;
+            text-decoration: none;
+            padding: 5px 10px;
+            background-color: #007BFF;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .pagination a:hover {
+            background-color: #0056b3;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 34px;
+            height: 20px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #db0909;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #28a745;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(14px);
+        }
+
+        #searchBar {
+            width: 300px;
+            padding: 10px;
+            font-size: 1rem;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: #f7f7f7;
+        }
+
+        #activationStatusFilter {
+            width: 300px;
+            padding: 10px;
+            font-size: 1rem;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: #f7f7f7;
+        }
+
+        #clearFiltersButton {
+            background-color: #db0909;
+        }
+
+        #clearFiltersButton:hover {
+            background-color: #28a745;
+        }
+        #AdduserButton:hover {
+            background-color: #007BFF;
+        }
+
+        .print-button {
+            padding: 12px 30px;
+            font-size: 1rem;
+            color: #fff;
+            background-color: #28a745;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .go-button {
+            padding: 5px 10px;
+            font-size: 1rem;
+            color: white;
+            background-color: #28a745;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .go-button:hover {
+            background-color: #007BFF;
+        }
+
+        table tr {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        table tr:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .top-nav a {
+            color: #fff;
+            text-decoration: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .top-nav a:hover {
+            background-color: #2980b9;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <header class="top-nav">
+        <img src="{% static 'images/logo.png' %}" alt="Logo">
+        <h1>User List</h1>
+         <a href="{% url 'sign_out' %}">Logout</a>
+    </header>
+
+    <div class="main-layout">
+        <!-- Main Content -->
+        <div class="main-content">
+            <h1>User List</h1>
+            <div class="action-container">
+                <input type="text" id="searchBar" placeholder="Search..." value="{{ search_query }}">
+                <select id="activationStatusFilter">
+                    <option value="">All</option>
+                    <option value="true" {% if activation_status == 'true' %}selected{% endif %}>Active</option>
+                    <option value="false" {% if activation_status == 'false' %}selected{% endif %}>Inactive</option>
+                </select>
+                <button id="clearFiltersButton" class="print-button">Clear Filters</button>
+                <a href="{% url 'add_user' %}">
+                    <button id="AdduserButton" class="print-button">Add User</button>
+                </a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>PAN</th>
+                        <th>Aadhar</th>
+                        <th>Activation Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in page_obj %}
+                    <tr>
+                        <td>{{ user.code }}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.phone }}</td>
+                        <td>{{ user.pan }}</td>
+                        <td>{{ user.aadhar }}</td>
+                        <td>
+                            <!-- Toggle switch for activation status -->
+                            <label class="switch">
+                                <input 
+                                    type="checkbox" 
+                                    class="activation-toggle" 
+                                    data-user-id="{{ user.id }}" 
+                                    {% if user.activation_status %}checked{% endif %} 
+                                    onchange="toggleActivationStatus(event, '{{ user.id }}')"
+                                >
+                                <span class="slider"></span>
+                            </label>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'set_user_code' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="user_code" value="{{ user.code }}">
+                                <button type="submit" class="go-button">View</button>
+                            </form>
+                        </td>
+                        
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                {% endif %}
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchBar = document.getElementById("searchBar");
+            const activationStatusFilter = document.getElementById("activationStatusFilter");
+            const clearFiltersButton = document.getElementById("clearFiltersButton");
+
+            let debounceTimeout;
+
+            // Function to apply filters
+            function applyFilters() {
+                const searchValue = searchBar.value;
+                const activationStatusValue = activationStatusFilter.value;
+
+                const params = new URLSearchParams(window.location.search);
+
+                if (searchValue) {
+                    params.set('search', searchValue);
+                } else {
+                    params.delete('search');
+                }
+
+                if (activationStatusValue) {
+                    params.set('activation_status', activationStatusValue);
+                } else {
+                    params.delete('activation_status');
+                }
+
+                // Update the URL without reloading the page
+                const newUrl = `${window.location.pathname}?${params.toString()}`;
+                window.history.replaceState(null, '', newUrl);
+
+                // Optionally trigger a page reload or fetch updated data
+                fetchAndUpdateTable(newUrl);
+            }
+
+            // Debounced input handler for search
+            function debounceInput(event) {
+                clearTimeout(debounceTimeout);
+                debounceTimeout = setTimeout(applyFilters, 300); // Adjust debounce delay (ms) as needed
+            }
+
+            // Clear filters
+            function clearFilters() {
+                searchBar.value = "";
+                activationStatusFilter.value = "";
+                applyFilters();
+            }
+
+            // Add event listeners
+            searchBar.addEventListener("input", debounceInput);
+            activationStatusFilter.addEventListener("change", applyFilters);
+            clearFiltersButton.addEventListener("click", clearFilters);
+
+            // Function to fetch updated data and update the table
+            function fetchAndUpdateTable(url) {
+                fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        // Parse and replace the table and pagination dynamically
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, "text/html");
+
+                        const newTable = doc.querySelector("table");
+                        const newPagination = doc.querySelector(".pagination");
+
+                        if (newTable) {
+                            document.querySelector("table").innerHTML = newTable.innerHTML;
+                        }
+
+                        if (newPagination) {
+                            document.querySelector(".pagination").innerHTML = newPagination.innerHTML;
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error fetching updated data:", error);
+                    });
+            }
+        });
+
+        // JavaScript to handle the toggle action
+        function toggleActivationStatus(event, userId) {
+            const checkbox = event.target;
+
+            fetch(`/toggle-activation-status/${userId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.activation_status !== undefined) {
+                        checkbox.checked = data.activation_status;
+                    } else {
+                        console.error('Unexpected response:', data);
+                        checkbox.checked = !checkbox.checked; // Revert on error
+                    }
+                })
+                .catch(error => {
+                    console.error('Error toggling activation status:', error);
+                    checkbox.checked = !checkbox.checked; // Revert on error
+                });
+        }
+    </script>
+</body>
+</html>

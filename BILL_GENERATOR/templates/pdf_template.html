@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice PDF</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 10mm 8mm 10mm 8mm;
+        }
+
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 9px;
+            color: #1a202c;
+            background-color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: auto;
+            margin-bottom: 10px;
+        }
+
+        th,
+        td {
+            border: 0.5px solid #34495E;
+            padding: 5px;
+            vertical-align: top;
+            word-wrap: break-word;
+            white-space: normal;
+        }
+
+        th {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+
+        .no-border td {
+            border: none;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .bold {
+            font-weight: bold;
+        }
+
+        .invoice-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #34495E;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 8px;
+            color: #34495E;
+        }
+
+        .gst-summary-wrapper {
+            text-align: right;
+        }
+
+        .gst-summary-table {
+            display: inline-block;
+            border-collapse: collapse;
+            width: auto;
+        }
+
+        .gst-summary-table th,
+        .gst-summary-table td {
+            border: 0.5px solid #34495E;
+            padding: 4px;
+            text-align: right;
+        }
+
+        .gst-summary-table th {
+            background-color: #e0e0e0;
+        }
+
+        table:nth-child(2) td:first-child,
+        table:nth-child(2) td:last-child,
+        table:nth-child(3) td:first-child,
+        table:nth-child(3) td:nth-child(2),
+        table:nth-child(3) td:last-child {
+            border: 1px solid #34495E;
+            padding: 8px;
+        }
+
+        table:nth-child(2) strong,
+        table:nth-child(3) strong {
+            color: #34495E;
+        }
+
+        .invoice-item-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #34495E;
+        }
+
+        .invoice-item-table thead tr {
+            background-color: #FFF430;
+            color: #1a202c;
+        }
+
+        .invoice-item-table th,
+        .invoice-item-table td {
+            border: 0.5px solid #34495E;
+            padding: 4px;
+            text-align: left;
+        }
+
+        .invoice-item-table tfoot tr td {
+            background-color: #e0e0e0;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .invoice-item-table tfoot tr td:first-child {
+            text-align: center;
+        }
+
+        .items-wrapper {
+            border: 2px solid #34495E;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+
+        table:nth-child(5) td:first-child {
+            font-size: 10px;
+            font-style: italic;
+        }
+
+        table:last-child td.right {
+            padding-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="invoice-title">TAX INVOICE</div>
+
+    <table>
+        <tr>
+            <td rowspan="4" style="width: 60%; text-align: center;">
+                <strong style="font-size: 16px;">{{ invoice.name_of_supplier }}</strong><br>
+                {{ invoice.address }}<br>
+                {{ invoice.state }}<br>
+                GSTIN/UIN: <strong style="font-size: 11px;">{{ invoice.gstn }}</strong><br>
+                Pan No.: <strong style="font-size: 11px;">{{ invoice.pan }}</strong>
+            </td>
+            <td style="width: 40%;"><strong>Dated:</strong> <span class="bold">{{ invoice.invoice_date }}</span></td>
+        </tr>
+        <tr>
+            <td><strong>Invoice No.:</strong> <span class="bold">{{ invoice.code }}</span></td>
+        </tr>
+        <tr>
+            <td><strong>Delivery Date:</strong> {{ invoice.date_of_despatch }}</td>
+        </tr>
+        <tr>
+            <td><strong>Dispatch Doc No:</strong> {{ invoice.despatch_document_no }}</td>
+        </tr>
+    </table>
+
+    <table>
+        <tr>
+            <td rowspan="4" style="width: 45%;">
+                <strong style="display: block; margin-bottom: 5px;">Billing Address:</strong>
+                <strong style="font-size: 14px;">{{ invoice.name_of_buyer }}</strong><br>
+                {{ invoice.buyer_address }}<br>
+                State Name: {{ invoice.buyer_state }}<br>
+                GSTIN/UIN: <strong style="font-size: 11px;">{{ invoice.buyer_gstn }}</strong><br>
+                Pan No.: <strong style="font-size: 11px;">{{ invoice.buyer_pan }}</strong>
+            </td>
+            <td rowspan="4" style="width: 30%;">
+                <strong style="display: block; margin-bottom: 5px;">Shipping Address:</strong>
+                {{ invoice.shipping_address }}
+            </td>
+            <td><strong>Buyer Order No:</strong> {{ invoice.buyer_order_no }}</td>
+        </tr>
+        <tr>
+            <td><strong>Delivery Note No:</strong> {{ invoice.delivery_note_no }}</td>
+        </tr>
+        <tr>
+            <td><strong>Dispatch Mode:</strong> {{ invoice.despatch_mode }}</td>
+        </tr>
+        <tr>
+            <td><strong>Vehicle No:</strong> {{ invoice.vehicle_no }}</td>
+        </tr>
+    </table>
+
+    <div class="items-wrapper">
+        <table class="invoice-item-table">
+            <thead>
+                <tr>
+                    <th>S. No.</th>
+                    <th>Item Name</th>
+                    <th>HSN Code</th>
+                    <th>GST%</th>
+                    <th>UOM</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Taxable Amount</th>
+                    <th>CGST</th>
+                    <th>SGST</th>
+                    <th>IGST</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in invoice.invoice_items.all %}
+                <tr>
+                    <td class="serial">{{ forloop.counter }}</td>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.hsn_code }}</td>
+                    <td>{{ item.gst_percentage }}</td>
+                    <td>{{ item.uom }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.rate }}</td>
+                    <td>{{ item.taxable_amount }}</td>
+                    <td>{{ item.cgst }}</td>
+                    <td>{{ item.sgst }}</td>
+                    <td>{{ item.ugst }}</td>
+                    <td>{{ item.total }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="12" class="center">No items added</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot id="invoice-totals-1">
+                <tr>
+                    <td colspan="7" style="text-align:center;"><strong>Total</strong></td>
+                    <td style="text-align:right;">{{ total_taxable|floatformat:2 }}</td>
+                    <td style="text-align:right;">{{ total_cgst|floatformat:2 }}</td>
+                    <td style="text-align:right;">{{ total_sgst|floatformat:2 }}</td>
+                    <td style="text-align:right;">{{ total_ugst|floatformat:2 }}</td>
+                    <td style="text-align:right;">{{ total_amount|floatformat:2 }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <table>
+        <tr>
+            <td style="width: 60%; font-size: 10px; font-style: italic;">
+                <strong>Total Amount INR (in words):</strong>
+                <p>{{ total_amount_words }}</p>
+            </td>
+            <td style="width: 40%;" class="gst-summary-wrapper">
+                <table class="gst-summary-table">
+                    <thead>
+                        <tr style="background-color: #e0e0e0;">
+                            <th style="text-align: center;">GST %</th>
+                            <th style="text-align: center;">CGST</th>
+                            <th style="text-align: center;">SGST</th>
+                            <th style="text-align: center;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gst-totals-{{ invoice.id }}">
+                        {% for gst_rate, totals in gst_totals.items %}
+                        <tr>
+                            <td style="text-align: center;">{{ gst_rate }}%</td>
+                            <td style="text-align: right;">{{ totals.cgst|floatformat:2 }}</td>
+                            <td style="text-align: right;">{{ totals.sgst|floatformat:2 }}</td>
+                            <td style="text-align: right;">{{ totals.total|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: #e0e0e0; font-weight: bold;">
+                            <td style="text-align: center;">Total</td>
+                            <td style="text-align: right;">{{ gst_totals_total.cgst|floatformat:2 }}</td>
+                            <td style="text-align: right;">{{ gst_totals_total.sgst|floatformat:2 }}</td>
+                            <td style="text-align: right;">{{ gst_totals_total.total|floatformat:2 }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <table>
+        <tr>
+            <td>
+                <strong style="display: block; margin-bottom: 5px;">Terms and Conditions:</strong>
+                <ol style="font-size: 8px; line-height: 1.3;">
+                    <li>The Sale is Subject to our terms and conditions mentioned on order booking form/agreement/order placed or any other mode.</li>
+                    <li>In case of Ex-Works/Ex-Depot sale, the responsibility of Company ceases once the material is delivered to the carrier and company will not accept any responsibility for shortage, delay, loss, damage in transit.</li>
+                    <li>Varma Steels Pvt Ltd is a registered MSME Unit and any delay in making payment against its invoices will attract interest @3 times of Prevailing bank interest rate or 24% per annum whichever is higher.</li>
+                    <li>Goods once Sold will not be taken back at any circumstances.</li>
+                    <li>Input Tax reversal on the credit note issued by Company towards discount including any Rate Difference needs to be done by you in the same month when such credit notes are issued and disclose the same in periodical GST Return.</li>
+                    <li>TDS Deducted by you as per income tax act, shall be credited to your account after receipts of TDS Certificate. Consequential loss, if any will be to your account 7. Payment against this invoice should be made by RTGS/NEFT/IMPS/Google Pay / PhonePay infavour of Varma Steels PVT LTD. Cash Transactions are not allowed.</li>
+                    <li>In Case of any Quality related issues, the same should be taken with respective manufacturer to resolve the issue.</li>
+                    <li>TCS is applicable @0.01% on Collection More than Rs.50 Lakhsin a FY, However TCS Certificate will be issued for the amount of TCS Changed.</li>
+                    <li>Any dispute will be subject to Hyderabad Jurisdiction only.</li>
+                    {% for line in invoice.terms_conditions.splitlines %}
+                        <li>{{ line }}</li>
+                    {% endfor %}
+                </ol>
+            </td>
+        </tr>
+    </table>
+
+    <table class="no-border">
+        <tr>
+            <td class="right">
+                for {{ invoice.name_of_supplier }}<br><br><br>
+                Authorised Signatory
+            </td>
+        </tr>
+    </table>
+
+    <div class="footer-note">This is a Computer Generated Document</div>
+
+</body>
+
+</html>

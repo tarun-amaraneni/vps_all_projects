@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice List</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define CSS Variables for consistency */
+        
+
+        /* Custom CSS for the Invoice List page */
+
+        /* Styles for the "All Invoices" heading */
+        .main-content h2 {
+            text-align: center;
+            margin-bottom: 20px; /* Add some space below the heading */
+            color: #333; /* Darker text color */
+            font-size: 1.8em; /* Slightly larger font size */
+            padding-top: 20px; /* Add padding to move it down a bit from the top-navbar */
+        }
+
+        /* Styles for the search and reset buttons and input */
+        .search-container {
+            display: flex;
+            justify-content: flex-end; /* Pushes content to the right */
+            align-items: center;
+            margin-bottom: 10px;
+            margin-top: 10px;
+            padding-right: 20px; /* Add some padding from the right edge */
+        }
+
+        .search-container label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .search-container input[type="text"] {
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            border-radius: 4px;
+            width: 300px; /* Adjust width as needed */
+            margin-right: 10px;
+        }
+
+        /* Specific styles for the search button, adapted from add-row-btn */
+        .search-btn {
+            background-color: var(--accent-gold); /* Gold for add */
+            color: var(--primary-dark-slate); /* Dark text on gold for strong contrast */
+            border: none;
+            padding: 13px 30px;
+            font-size: 1rem;
+            font-weight: 700; /* Bolder text for impact */
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            box-shadow: var(--shadow-subtle);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0; /* Remove top margin as it's within the search container */
+        }
+
+        .search-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-elevated);
+            filter: brightness(1.08); /* More noticeable brightness */
+        }
+
+        /* Styles for the Reset button (keeping Tailwind classes for simplicity) */
+        .reset-btn {
+            /* Keep Tailwind classes for the reset button or add custom ones */
+            background-color: #2f3640; /* Gray-500 equivalent */
+            color: white;
+            font-weight: bold;
+            padding: 8px 15px; /* Adjust padding to match search-btn visually if desired */
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+            margin-left: 10px; /* Space from the Search button */
+        }
+
+        .reset-btn:hover {
+            background-color: #4B5563; /* Gray-700 equivalent */
+        }
+
+        
+    </style>
+</head>
+<body>
+
+    <div class="top-navbar">
+        <h1>Invoice List</h1>
+    </div>
+
+    <div class="page-wrapper">
+
+        <div class="left-navbar">
+            <ul>
+                <li><a href="/">Create Invoice</a></li>
+                <li><a href="/invoices" class="active">Invoice List</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content" style="margin-top: 0px;"> 
+            <h2>All Invoices</h2>
+        
+            {% if page_obj %}
+            
+            <div class="search-container">
+                <label for="invoice_search_input"><strong> </strong></label>
+                <input type="text" id="invoice_search_input" placeholder="Search by Invoice No, Supplier or Buyer" 
+                value="{{ search_query|default:'' }}" >
+                
+                <button onclick="filterInvoices()" class="search-btn">
+                Search
+                </button>
+
+                <button onclick="resetInvoiceList()" class="reset-btn">Reset</button>
+            </div>
+
+            <table class="invoice-table"> 
+                <thead>
+                    <tr>
+                        <th>Invoice No</th>
+                        <th>From (Supplier)</th>
+                        <th>To (Buyer)</th>
+                        <th>Invoice Date</th>
+                        <th>Total Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in page_obj %}
+                    <tr>
+                        <td>{{ invoice.invoice_no }}</td>
+                        <td>{{ invoice.name_of_supplier }}</td>
+                        <td>{{ invoice.name_of_buyer }}</td>
+                        <td>{{ invoice.invoice_date }}</td>
+                        <td>{{ invoice.total_amount|floatformat:2 }}</td>
+                        <td>
+                            <div class="flex items-center space-x-8">
+                                <div class="flex flex-col items-center">
+                                    <svg onclick="toggleItemsTable('{{ forloop.counter }}')"
+                                        class="w-6 h-6 text-black hover:text-green-500 transition-colors duration-200 cursor-pointer"
+                                        aria-hidden="true"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="24" height="24"
+                                        fill="none"
+                                        viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-width="2" d="M21 12c0 1.2-4.03 6-9 6s-9-4.8-9-6c0-1.2 4.03-6 9-6s9 4.8 9 6Z"/>
+                                        <path stroke="currentColor" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                                    </svg>
+                                    <span class="text-xs text-gray-600 mt-1">View</span>
+                                </div>
+                        
+                                <div class="flex flex-col items-center">
+                                    <a href="{% url 'edit_invoice' invoice.id %}" style="text-decoration: none;">
+                                        <svg class="w-6 h-6 text-black hover:text-green-500 transition-colors duration-200 cursor-pointer"
+                                            aria-hidden="true"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24" height="24"
+                                            fill="none"
+                                            viewBox="0 0 24 24">
+                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                    d="M10.779 17.779 4.36 19.918 6.5 13.5m4.279 4.279 
+                                                            8.364-8.643a3.027 3.027 0 0 0-2.14-5.165 
+                                                            3.03 3.03 0 0 0-2.14.886L6.5 13.5m4.279 4.279L6.499 
+                                                            13.5m2.14 2.14 6.213-6.504M12.75 7.04 17 11.28"/>
+                                        </svg>
+                                    </a>
+                                    <span class="text-xs text-gray-600 mt-1">Edit</span>
+                                </div>
+                        
+                                <div class="flex flex-col items-center">
+                                    <a href="{% url 'download_invoice_pdf' invoice.id %}" style="text-decoration: none;">
+                                        <svg class="w-6 h-6 text-black hover:text-green-500 transition-colors duration-200 cursor-pointer"
+                                            aria-hidden="true"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24" height="24"
+                                            fill="none"
+                                            viewBox="0 0 24 24">
+                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2m-8 1V4m0 12-4-4m4 4 4-4"/>
+                                        </svg>
+                                    </a>
+                                    <span class="text-xs text-gray-600 mt-1">Download</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr id="items-{{ forloop.counter }}" style="display: none;">
+                        <td colspan="6">
+                            <table class="invoice-item-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item Name</th>
+                                        <th>HSN Code</th>
+                                        <th>GST%</th>
+                                        <th>UOM</th>
+                                        <th>Qty</th>
+                                        <th>Rate</th>
+                                        <th>Taxable Amount</th>
+                                        <th>CGST</th>
+                                        <th>SGST</th>
+                                        <th>IGST</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="items-list-{{ forloop.counter }}">
+                                    {% for item in invoice.invoice_items.all %}
+                                    <tr>
+                                        <td>{{ item.item_name }}</td>
+                                        <td>{{ item.hsn_code }}</td>
+                                        <td>{{ item.gst_percentage }}</td>
+                                        <td>{{ item.uom }}</td>
+                                        <td>{{ item.quantity }}</td>
+                                        <td>{{ item.rate }}</td>
+                                        <td>{{ item.taxable_amount }}</td>
+                                        <td>{{ item.cgst }}</td>
+                                        <td>{{ item.sgst }}</td>
+                                        <td>{{ item.ugst }}</td>
+                                        <td>{{ item.total }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot id="invoice-totals-{{ forloop.counter }}">
+                                    <tr>
+                                        <td colspan="6" style="text-align:center; background-color: #FCC430;"><strong>Total</strong></td>
+                                        <td id="taxable-amount-{{ forloop.counter }}" style="text-align:right; background-color: #FCC430;">0</td>
+                                        <td id="cgst-total-{{ forloop.counter }}" style="text-align:right; background-color:#FCC430;">0</td>
+                                        <td id="sgst-total-{{ forloop.counter }}" style="text-align:right; background-color: #FCC430">0</td>
+                                        <td id="ugst-total-{{ forloop.counter }}" style="text-align:right; background-color: #FCC430">0</td>
+                                        <td id="grand-total-{{ forloop.counter }}" style="text-align:right; background-color: #FCC430">0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+
+                            <table class="invoice-item-table" style="margin-top: 20px;">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align:center;">GST %</th>
+                                        <th style="text-align:center;">Taxable Value</th>
+                                        <th style="text-align:center;">CGST</th>
+                                        <th style="text-align:center;">SGST</th>
+                                        <th style="text-align:center;">IGST</th>
+                                        <th style="text-align:center;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gst-totals-{{ forloop.counter }}">
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No invoices found.</p>
+            {% endif %}
+
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1">&laquo; First</a>
+                    <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                {% endif %}
+            
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <a class="active" href="?page={{ num }}">{{ num }}</a>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a href="?page={{ num }}">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+            
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                {% endif %}
+            </div>
+            
+        </div>
+    </div> 
+    <script>
+        // Toggle invoice item visibility and calculate totals
+        function toggleItemsTable(invoiceIndex) {
+            const itemsRow = document.getElementById('items-' + invoiceIndex);
+            const itemsList = document.getElementById('items-list-' + invoiceIndex);
+
+            if (itemsRow.style.display === 'none' || itemsRow.style.display === '') {
+                itemsRow.style.display = 'table-row';
+                calculateTotals(invoiceIndex, itemsList);
+                calculateGSTTotals(invoiceIndex, itemsList);
+            } else {
+                itemsRow.style.display = 'none';
+            }
+        }
+
+        // Calculate invoice totals (taxable + GST + total)
+        function calculateTotals(invoiceIndex, itemsList) {
+            let taxableAmount = 0;
+            let cgstTotal = 0;
+            let sgstTotal = 0;
+            let ugstTotal = 0;
+            let grandTotal = 0;
+
+            itemsList.querySelectorAll('tr').forEach(item => {
+                taxableAmount += parseFloat(item.cells[6].textContent) || 0;
+                cgstTotal += parseFloat(item.cells[7].textContent) || 0;
+                sgstTotal += parseFloat(item.cells[8].textContent) || 0;
+                ugstTotal += parseFloat(item.cells[9].textContent) || 0;
+                grandTotal += parseFloat(item.cells[10].textContent) || 0;
+            });
+
+            document.getElementById('taxable-amount-' + invoiceIndex).textContent = taxableAmount.toFixed(2);
+            document.getElementById('cgst-total-' + invoiceIndex).textContent = cgstTotal.toFixed(2);
+            document.getElementById('sgst-total-' + invoiceIndex).textContent = sgstTotal.toFixed(2);
+            document.getElementById('ugst-total-' + invoiceIndex).textContent = ugstTotal.toFixed(2);
+            document.getElementById('grand-total-' + invoiceIndex).textContent = grandTotal.toFixed(2);
+        }
+
+        // Calculate GST totals grouped by GST%
+        function calculateGSTTotals(invoiceIndex, itemsList) {
+            let gstTotals = {};
+
+            itemsList.querySelectorAll('tr').forEach(item => {
+                let gstPercentage = parseFloat(item.cells[2].textContent) || 0;
+                let taxableValue = parseFloat(item.cells[6].textContent) || 0;
+                let cgst = parseFloat(item.cells[7].textContent) || 0;
+                let sgst = parseFloat(item.cells[8].textContent) || 0;
+                let ugst = parseFloat(item.cells[9].textContent) || 0;
+                let total = taxableValue + cgst + sgst + ugst;
+
+                if (!gstTotals[gstPercentage]) {
+                    gstTotals[gstPercentage] = { taxableValue: 0, cgst: 0, sgst: 0, ugst: 0, total: 0 };
+                }
+
+                gstTotals[gstPercentage].taxableValue += taxableValue;
+                gstTotals[gstPercentage].cgst += cgst;
+                gstTotals[gstPercentage].sgst += sgst;
+                gstTotals[gstPercentage].ugst += ugst;
+                gstTotals[gstPercentage].total += total;
+            });
+
+            const gstTotalsBody = document.getElementById('gst-totals-' + invoiceIndex);
+            gstTotalsBody.innerHTML = '';
+
+            let totalTaxableValue = 0, totalCGST = 0, totalSGST = 0, totalUGST = 0, grandTotal = 0;
+
+            for (let gstPercentage in gstTotals) {
+                const totals = gstTotals[gstPercentage];
+                totalTaxableValue += totals.taxableValue;
+                totalCGST += totals.cgst;
+                totalSGST += totals.sgst;
+                totalUGST += totals.ugst;
+                grandTotal += totals.total;
+
+                gstTotalsBody.innerHTML += `
+                    <tr>
+                        <td style="text-align:left;">${gstPercentage}%</td>
+                        <td style="text-align:left;">${totals.taxableValue.toFixed(2)}</td>
+                        <td style="text-align:left;">${totals.cgst.toFixed(2)}</td>
+                        <td style="text-align:left;">${totals.sgst.toFixed(2)}</td>
+                        <td style="text-align:left;">${totals.ugst.toFixed(2)}</td>
+                        <td style="text-align:left;">${totals.total.toFixed(2)}</td>
+                    </tr>`;
+            }
+
+            gstTotalsBody.innerHTML += `
+                <tr>
+                    <td style="text-align:right; background-color: #FCC430; font-weight: bold;">Total</td>
+                    <td style="text-align:right; background-color: #FCC430;">${totalTaxableValue.toFixed(2)}</td>
+                    <td style="text-align:right; background-color: #FCC430;">${totalCGST.toFixed(2)}</td>
+                    <td style="text-align:right; background-color: #FCC430;">${totalSGST.toFixed(2)}</td>
+                    <td style="text-align:right; background-color: #FCC430;">${totalUGST.toFixed(2)}</td>
+                    <td style="text-align:right; background-color: #FCC430;">${grandTotal.toFixed(2)}</td>
+                </tr>`;
+        }
+
+        // The updateTable function in your original JS was likely intended for a dynamic update without page reload,
+        // but given your filterInvoices and resetInvoiceList functions perform a full page reload via URL manipulation,
+        // this function might not be used in the current setup.
+        // I'm keeping it here for completeness, but note its potential unused status if filtering reloads the page.
+        function updateTable(invoices) {
+            const tbody = document.querySelector('.invoice-table tbody');
+            tbody.innerHTML = '';
+
+            invoices.forEach((invoice, index) => {
+                const rowId = index + 1;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${invoice.invoice_no}</td>
+                    <td>${invoice.name_of_supplier}</td>
+                    <td>${invoice.name_of_buyer}</td>
+                    <td>${invoice.invoice_date || ''}</td>
+                    <td>${parseFloat(invoice.total_amount).toFixed(2)}</td>
+                    <td>
+                        <div class="flex items-center space-x-8">
+                            <div class="flex flex-col items-center">
+                                <svg onclick="toggleItemsTable('${rowId}')" class="w-6 h-6 text-black hover:text-green-500 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                    <path stroke="currentColor" stroke-width="2" d="M21 12c0 1.2-4.03 6-9 6s-9-4.8-9-6c0-1.2 4.03-6 9-6s9 4.8 9 6Z"/>
+                                    <path stroke="currentColor" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                                </svg>
+                                <span class="text-xs text-gray-600 mt-1">View</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <a href="/edit/${invoice.id}" style="text-decoration: none;">
+                                    <svg class="w-6 h-6 text-black hover:text-green-500 transition-colors duration-200 cursor-pointer"
+                                            aria-hidden="true"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24" height="24"
+                                            fill="none"
+                                            viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                d="M10.779 17.779 4.36 19.918 6.5 13.5m4.279 4.279 
+                                                        8.364-8.643a3.027 3.027 0 0 0-2.14-5.165 
+                                                        3.03 3.03 0 0 0-2.14.886L6.5 13.5m4.279 4.279L6.499 
+                                                        13.5m2.14 2.14 6.213-6.504M12.75 7.04 17 11.28"/>
+                                    </svg>
+                                </a>
+                                <span class="text-xs text-gray-600 mt-1">Edit</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <a href="/download/${invoice.id}" style="text-decoration: none;">
+                                    <svg class="w-6 h-6 text-black hover:text-green-500 transition-colors duration-200 cursor-pointer"
+                                            aria-hidden="true"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24" height="24"
+                                            fill="none"
+                                            viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2m-8 1V4m0 12-4-4m4 4 4-4"/>
+                                    </svg>
+                                </a>
+                                <span class="text-xs text-gray-600 mt-1">Download</span>
+                            </div>
+                        </div>
+                    </td>`;
+                tbody.appendChild(row);
+
+                const hiddenRow = document.createElement('tr');
+                hiddenRow.id = 'items-' + rowId;
+                hiddenRow.style.display = 'none';
+
+                let itemRows = '';
+                if (invoice.items && invoice.items.length > 0) {
+                    invoice.items.forEach(item => {
+                        itemRows += `
+                            <tr>
+                                <td>${item.item_name}</td>
+                                <td>${item.hsn_code || ''}</td>
+                                <td>${item.gst_percentage !== undefined ? item.gst_percentage.toFixed(2) : ''}</td>
+                                <td>${item.uom || ''}</td>
+                                <td>${item.quantity !== undefined ? item.quantity.toFixed(2) : ''}</td>
+                                <td>${item.rate !== undefined ? item.rate.toFixed(2) : ''}</td>
+                                <td>${item.taxable_amount !== undefined ? item.taxable_amount.toFixed(2) : ''}</td>
+                                <td>${item.cgst !== undefined ? item.cgst.toFixed(2) : ''}</td>
+                                <td>${item.sgst !== undefined ? item.sgst.toFixed(2) : ''}</td>
+                                <td>${item.ugst !== undefined ? item.ugst.toFixed(2) : ''}</td>
+                                <td>${item.total !== undefined ? item.total.toFixed(2) : ''}</td>
+                            </tr>`;
+                    });
+                } else {
+                    itemRows = `<tr><td colspan="11" style="text-align:center;">No Items Found</td></tr>`;
+                }
+
+                hiddenRow.innerHTML = `
+                    <td colspan="6">
+                        <table class="invoice-item-table">
+                            <thead>
+                                <tr>
+                                    <th>Item Name</th>
+                                    <th>HSN Code</th>
+                                    <th>GST%</th>
+                                    <th>UOM</th>
+                                    <th>Qty</th>
+                                    <th>Rate</th>
+                                    <th>Taxable Amount</th>
+                                    <th>CGST</th>
+                                    <th>SGST</th>
+                                    <th>IGST</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="items-list-${rowId}">${itemRows}</tbody>
+                        </table>
+                        <table class="invoice-item-table" style="margin-top: 20px;">
+                            <thead>
+                                <tr>
+                                    <th>GST%</th>
+                                    <th>Taxable Value</th>
+                                    <th>CGST</th>
+                                    <th>SGST</th>
+                                    <th>IGST</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gst-totals-${rowId}"></tbody>
+                        </table>
+                    </td>`;
+                tbody.appendChild(hiddenRow);
+            });
+        }
+
+        function filterInvoices() {
+            const searchInput = document.getElementById("invoice_search_input").value.trim();
+            const urlParams = new URLSearchParams(window.location.search);
+
+            if (searchInput) {
+                urlParams.set("search", searchInput);
+                urlParams.set("page", 1); // Reset to first page on search
+            } else {
+                urlParams.delete("search");
+            }
+
+            window.location.search = urlParams.toString();
+        }
+
+        function resetInvoiceList() {
+            const urlParams = new URLSearchParams(window.location.search);
+            urlParams.delete("search");
+            urlParams.set("page", 1);
+            window.location.search = urlParams.toString();
+        }
+    </script>
+</body>
+</html>
